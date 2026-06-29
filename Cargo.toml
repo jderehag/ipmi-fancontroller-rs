@@ -1,0 +1,24 @@
+[package]
+name = "ipmi-fancontroller-rs"
+version = "0.1.0"
+edition = "2021"
+description = "IPMI fan controller with SQLite history and web monitoring dashboard"
+
+[dependencies]
+libc = "0.2"
+# SQLite history store; bundled = compile sqlite3 from source, no system lib needed.
+rusqlite = { version = "0.40", features = ["bundled"] }
+# Minimal HTTP server for the monitoring dashboard (zero transitive runtime deps
+# beyond ascii, chunked_transfer, httpdate).
+tiny_http = "0.12"
+# JSON serialisation for the web API.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Small fixed-size linear algebra for the model-based controller's
+# closed-form steady-state solve (bounded, predictable per-tick compute).
+nalgebra = "0.33"
+
+[dev-dependencies]
+# Installs .cargo-husky/hooks/pre-commit into .git/hooks on first `cargo test`.
+# user-hooks feature means we supply the hook scripts ourselves.
+cargo-husky = { version = "1", default-features = false, features = ["user-hooks"] }

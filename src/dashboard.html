@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPMI Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3e;
+    --text: #e2e8f0; --muted: #64748b; --accent: #38bdf8;
+    --green: #4ade80; --yellow: #facc15; --red: #f87171; --orange: #fb923c;
+    --zone0: #38bdf8; --zone1: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: ui-monospace, monospace; font-size: 14px; }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; color: var(--accent); letter-spacing: .05em; }
+  #age { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .stale-banner {
+    background: var(--red); color: #fff; text-align: center;
+    padding: 6px; font-size: 13px; font-weight: 600; display: none;
+  }
+
+  /* ── System overview strip ── */
+  .overview {
+    display: flex; flex-wrap: wrap; gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .overview-tile {
+    background: var(--surface); flex: 1 1 140px;
+    padding: 14px 20px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .overview-tile .ov-label { font-size: 10px; text-transform: uppercase;
+                              letter-spacing: .08em; color: var(--muted); }
+  .overview-tile .ov-value { font-size: 22px; font-weight: 700;
+                              font-variant-numeric: tabular-nums; }
+  .overview-tile .ov-sub   { font-size: 11px; color: var(--muted); }
+  .overview-tile .ov-secondary {
+    display: flex; align-items: baseline; gap: 8px; margin-top: 2px;
+  }
+  .overview-tile .ov-secondary .ov-rpm {
+    font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .overview-tile .ov-secondary .ov-pwm {
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* ── Page body ── */
+  .page { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Zone sections ── */
+  .zone-section {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .zone-header {
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border);
+  }
+  .zone-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .zone-header h2 { font-size: 12px; font-weight: 600; letter-spacing: .06em;
+                    text-transform: uppercase; }
+  .zone-header .zone-desc { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .zone-header .zone-pwm {
+    margin-left: auto; font-size: 12px; font-weight: 600;
+    font-variant-numeric: tabular-nums; color: var(--text);
+  }
+  .zone-header .zone-pwm .pwm-num { font-size: 16px; color: var(--accent); }
+  .badge {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+    padding: 2px 7px; border-radius: 4px; font-weight: 600;
+  }
+  .badge-explore { background: #422006; color: #fbbf24; }
+  .badge-bmc     { background: #1e293b; color: #94a3b8; }
+  .badge-soft    { background: #0c2e1a; color: #4ade80; }
+
+  .zone-body {
+    display: grid;
+    grid-template-columns: minmax(200px, 280px) minmax(200px, 280px) 1fr;
+    gap: 0;
+  }
+  @media (max-width: 900px) {
+    .zone-body { grid-template-columns: 1fr 1fr; }
+    .zone-chart-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 580px) {
+    .zone-body { grid-template-columns: 1fr; }
+  }
+
+  .zone-col {
+    padding: 14px 16px;
+    border-right: 1px solid var(--border);
+  }
+  .zone-col:last-child { border-right: none; }
+  .zone-chart-col { padding: 14px 16px; min-width: 0; }
+
+  .col-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin-bottom: 10px;
+  }
+
+  /* ── Metric rows ── */
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 5px 0; border-bottom: 1px solid var(--border);
+  }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-label { color: var(--muted); font-size: 12px; }
+  .metric-value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric-row.highlight .metric-label { color: var(--text); font-weight: 600; }
+  .metric-row.highlight .metric-value { font-size: 16px; }
+
+  /* ── Status colours ── */
+  .ok   { color: var(--green); }
+  .warn { color: var(--yellow); }
+  .crit { color: var(--red); }
+
+  /* ── Power section (standalone) ── */
+  .power-section {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .power-header {
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border);
+  }
+  .power-dot { width: 10px; height: 10px; border-radius: 50%;
+               background: var(--orange); flex-shrink: 0; }
+  .power-header h2 { font-size: 12px; font-weight: 600; letter-spacing: .06em;
+                     text-transform: uppercase; }
+  .power-body {
+    display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 0;
+  }
+  @media (max-width: 580px) { .power-body { grid-template-columns: 1fr; } }
+
+  /* ── Control panel ── */
+  .ctrl-section {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .ctrl-header {
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border);
+  }
+  .ctrl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .ctrl-header h2 { font-size: 12px; font-weight: 600; letter-spacing: .06em;
+                    text-transform: uppercase; }
+  .ctrl-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Toggle switch */
+  .toggle-row { display: flex; align-items: center; gap: 14px; }
+  .toggle-label { font-size: 13px; color: var(--muted); }
+  .toggle-switch {
+    position: relative; display: inline-block; width: 48px; height: 26px; cursor: pointer;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0; background: #334155; border-radius: 26px;
+    transition: background .2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #94a3b8; transition: transform .2s, background .2s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: #0ea5e9; }
+  .toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(22px); background: #fff;
+  }
+  #ctrl-status-text { font-size: 12px; }
+
+  canvas { width: 100% !important; height: 160px !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#x1F321; IPMI Monitor</h1>
+  <span id="age">connecting…</span>
+</header>
+<div id="stale" class="stale-banner">&#x26A0; Sensor data is stale — IPMI read may have stalled</div>
+
+<!-- ── System overview ─────────────────────────────────────────────────── -->
+<div class="overview" id="overview">
+  <div class="overview-tile">
+    <span class="ov-label">System Power</span>
+    <span class="ov-value" id="ov_power">--</span>
+    <span class="ov-sub">instantaneous draw</span>
+  </div>
+  <!-- per-zone tiles injected here by renderOverview() -->
+</div>
+
+<div class="page">
+
+  <!-- ── Learned thermal model (report-only) ──────────────────────────────── -->
+  <div class="ctrl-section">
+    <div class="ctrl-header">
+      <div class="ctrl-dot" style="background:#10b981"></div>
+      <h2>Learned Thermal Model <span style="font-size:11px;color:var(--muted)">(drives fan control)</span></h2>
+      <div class="toggle-row" style="margin-left:auto">
+        <span id="ctrl-status-text" class="ok">enabled</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="ctrl-toggle" checked onchange="onToggleChange(this)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="ctrl-body">
+      <p style="font-size:11px;color:var(--muted)">
+        Online estimate of how each fan zone affects each sensor (°C per % PWM; negative = cooling).
+        Learned continuously from operating data and used to compute fan PWM.
+        Stronger (more negative) cells mean that zone cools that sensor more.
+        Any sensor reaching its non-critical threshold hands control to the BMC automatically.
+        Toggle off to hand fan speed back to the IPMI controller.
+      </p>
+      <p style="font-size:11px;color:var(--muted)" id="model-summary">Fan→zone: learning…</p>
+      <div id="model-matrix" style="overflow-x:auto;margin-top:4px"></div>
+    </div>
+  </div>
+
+  <!-- ── Dynamic per-zone cards (rendered from the learned model) ──────────── -->
+  <div id="zones"></div>
+
+  <!-- ── Diagnostics: non-control fans, unassigned sensors, load ───────────── -->
+  <div class="ctrl-section">
+    <div class="ctrl-header">
+      <div class="ctrl-dot" style="background:#64748b"></div>
+      <h2>Diagnostics <span style="font-size:11px;color:var(--muted)">(not under software control)</span></h2>
+    </div>
+    <div class="ctrl-body">
+      <div id="diag-body" class="zone-body" style="border:none;padding:0"></div>
+    </div>
+  </div>
+
+  <!-- ── Power ──────────────────────────────────────────────────────────── -->
+  <div class="power-section">
+    <div class="power-header">
+      <div class="power-dot"></div>
+      <h2>System Power</h2>
+    </div>
+    <div class="power-body">
+      <div class="zone-col">
+        <div class="col-label">Current reading</div>
+        <div class="metric-row highlight"><span class="metric-label">Instantaneous</span><span class="metric-value" id="total_power_w">--</span></div>
+      </div>
+      <div class="zone-col zone-chart-col">
+        <div class="col-label">24 h history</div>
+        <canvas id="chartPower"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Offline sensors ────────────────────────────────────────────────── -->
+  <div class="ctrl-section" id="offline-card" style="display:none">
+    <div class="ctrl-header">
+      <div class="ctrl-dot" style="background:#ef4444"></div>
+      <h2>Offline Sensors <span style="font-size:11px;color:var(--muted)" id="offline-checked"></span></h2>
+    </div>
+    <div class="ctrl-body">
+      <p style="font-size:11px;color:var(--muted);margin:0 0 10px">
+        These sensors are in the SDR but returned no reading at startup or have gone
+        silent since. They are excluded from fan control and the thermal model.
+        The daemon re-probes them every 30 s and will restore them automatically
+        if a hot-swapped device starts responding.
+      </p>
+      <div id="offline-body"></div>
+    </div>
+  </div>
+
+</div><!-- .page -->
+
+<script>
+// ── Crosshair plugin ──────────────────────────────────────────────────────────
+const crosshairPlugin = {
+  id: 'crosshair',
+  afterDraw(chart) {
+    if (chart._hoverX == null) return;
+    const { ctx, chartArea: { top, bottom } } = chart;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(chart._hoverX, top);
+    ctx.lineTo(chart._hoverX, bottom);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.restore();
+  },
+  afterEvent(chart, args) {
+    const evt = args.event;
+    const inside = evt.x >= chart.chartArea.left && evt.x <= chart.chartArea.right;
+    chart._hoverX = (evt.type === 'mousemove' && inside) ? evt.x : null;
+    chart.draw();
+  },
+};
+Chart.register(crosshairPlugin);
+
+// ── Chart factory ─────────────────────────────────────────────────────────────
+
+// Shared tooltip config — unit is looked up per-dataset from its yAxisID.
+const UNITS = { temp: '°C', rpm: 'RPM', power: 'W' };
+
+const TOOLTIP = {
+  backgroundColor: 'rgba(15,17,23,0.95)',
+  borderColor: '#2a2d3e',
+  borderWidth: 1,
+  titleColor: '#64748b',
+  bodyColor: '#e2e8f0',
+  titleFont: { size: 10, family: 'ui-monospace, monospace' },
+  bodyFont: { size: 12, family: 'ui-monospace, monospace' },
+  padding: 10,
+  caretSize: 4,
+  callbacks: {
+    title(items) { return items[0]?.label ?? ''; },
+    label(item) {
+      if (item.raw == null) return null;
+      const v = Number.isInteger(item.raw) ? item.raw : item.raw.toFixed(1);
+      const unit = UNITS[item.dataset.yAxisID] ?? '';
+      return `  ${item.dataset.label}: ${v}${unit ? ' ' + unit : ''}`;
+    },
+  },
+};
+
+const LEGEND = { labels: { color: '#64748b', font: { size: 10 }, boxWidth: 10, padding: 8 } };
+
+const X_SCALE = { ticks: { color: '#334155', maxTicksLimit: 6, font: { size: 9 } }, grid: { color: '#1a1d27' } };
+
+function tempScale(pos) {
+  return {
+    type: 'linear', position: pos,
+    ticks: { color: '#334155', font: { size: 9 }, callback: v => v + '°' },
+    grid: { color: '#1a1d27' },
+    title: { display: true, text: '°C', color: '#334155', font: { size: 9 } },
+  };
+}
+
+function rpmScale(pos) {
+  return {
+    type: 'linear', position: pos,
+    ticks: { color: '#334155', font: { size: 9 }, callback: v => (v / 1000).toFixed(1) + 'k' },
+    grid: { drawOnChartArea: false },  // no grid for secondary axis — keeps it clean
+    title: { display: true, text: 'RPM', color: '#334155', font: { size: 9 } },
+  };
+}
+
+function pwmScale(pos) {
+  return {
+    type: 'linear', position: pos, min: 0, max: 100,
+    ticks: { color: '#334155', font: { size: 9 }, callback: v => v + '%' },
+    grid: { drawOnChartArea: false },
+    title: { display: true, text: 'PWM', color: '#334155', font: { size: 9 } },
+  };
+}
+
+// Dataset helpers — yAxisID determines which axis each series binds to.
+function dTemp(label, color) {
+  return { label, yAxisID: 'temp', data: [], borderColor: color,
+           borderWidth: 1.5, pointRadius: 0, tension: 0.3 };
+}
+function dRpm(label, color) {
+  return { label, yAxisID: 'rpm', data: [], borderColor: color,
+           borderWidth: 1.5, pointRadius: 0, tension: 0.3, borderDash: [3, 2] };
+}
+function dPwm(label, color) {
+  return { label, yAxisID: 'pwm', data: [], borderColor: color,
+           borderWidth: 2, pointRadius: 0, tension: 0.2, stepped: true };
+}
+function dPower(label, color) {
+  return { label, yAxisID: 'power', data: [], borderColor: color,
+           borderWidth: 1.5, pointRadius: 0, tension: 0.3 };
+}
+
+// Zone chart: temp (left) + RPM (right) + PWM (far right). Built dynamically
+// per zone from its current sensor/fan membership.
+function mkZoneChart(canvas, tempDatasets, rpmDatasets, pwmDatasets) {
+  return new Chart(canvas, {
+    type: 'line',
+    data: { labels: [], datasets: [...tempDatasets, ...rpmDatasets, ...pwmDatasets] },
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: LEGEND, tooltip: TOOLTIP },
+      scales: {
+        x: X_SCALE,
+        temp: { ...tempScale('left') },
+        rpm:  { ...rpmScale('right') },
+        pwm:  { ...pwmScale('right'), display: pwmDatasets.length > 0 },
+      },
+    },
+  });
+}
+
+// Single-axis chart (power).
+function mkSimpleChart(id, datasets, axisId, scaleObj) {
+  return new Chart(document.getElementById(id), {
+    type: 'line',
+    data: { labels: [], datasets },
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: LEGEND, tooltip: TOOLTIP },
+      scales: { x: X_SCALE, [axisId]: scaleObj },
+    },
+  });
+}
+
+const chartPower = mkSimpleChart('chartPower',
+  [dPower('Power', '#fb923c')],
+  'power',
+  {
+    type: 'linear', position: 'left',
+    ticks: { color: '#334155', font: { size: 9 }, callback: v => v + ' W' },
+    grid: { color: '#1a1d27' },
+  });
+
+// ── Helpers: read from dynamic API maps ────────────────────────────────────────
+// /api/status: { temps: { "CPU1 Temp": 48.0, ... }, fans: { "FAN1": 7100.0, ... }, ... }
+// /api/history: { temps: { "CPU1 Temp": [...], ... }, fans: { ... }, ... }
+// /api/model: sensor names come from model.sensors[]; thresholds from model.upper_noncritical[].
+
+// Get a temperature reading from the status payload by sensor name.
+function statusTemp(s, name) {
+  return s && s.temps ? (s.temps[name] ?? null) : null;
+}
+// Get a fan RPM reading from the status payload by sensor name.
+function statusFan(s, name) {
+  return s && s.fans ? (s.fans[name] ?? null) : null;
+}
+// Get warn/crit from model upper_noncritical per sensor index (or fallback).
+function sensorWarn(m, si) {
+  const unc = m.upper_noncritical && m.upper_noncritical[si] != null ? m.upper_noncritical[si] : null;
+  return unc != null ? Math.round(unc * 0.9) : 80;
+}
+function sensorCrit(m, si) {
+  const ucr = m.upper_critical && m.upper_critical[si] != null ? m.upper_critical[si] : null;
+  return ucr != null ? Math.round(ucr) : 95;
+}
+// Per-zone series palette (cycled).
+const ZONE_TINT = ['#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
+const TEMP_PALETTE = ['#38bdf8', '#818cf8', '#e879f9', '#22d3ee', '#f472b6'];
+const FAN_PALETTE  = ['#4ade80', '#86efac'];
+
+// Latest payloads, re-rendered whenever any arrives.
+let latestStatus = null, latestModel = null, latestHistory = null;
+// Per-zone Chart instances + a signature of their membership for rebuild detection.
+const zoneCharts = {};   // zone → Chart
+const zoneSig = {};      // zone → string
+
+// ── Formatting helpers ────────────────────────────────────────────────────────
+function tempColor(v, warn, crit) {
+  if (v == null) return '';
+  return v >= crit ? 'crit' : v >= warn ? 'warn' : 'ok';
+}
+const fmtT = v => v != null ? v.toFixed(1) + ' °C' : '--';
+const fmtR = v => v != null ? Math.round(v) + ' RPM' : '--';
+const fmtW = v => v != null ? Math.round(v) + ' W' : '--';
+
+function set(id, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'metric-value' + (cls ? ' ' + cls : '');
+}
+
+// ── Model-driven zone assignment ────────────────────────────────────────────────
+// Assign each model sensor to the zone whose fans cool it most (argmax |affinity|),
+// provided that affinity is meaningfully negative; otherwise it is "unassigned".
+const ASSIGN_MIN = 0.02;  // °C/% — below this a sensor isn't clearly tied to a zone.
+
+function assignSensors(model) {
+  const byZone = Array.from({ length: model.zones }, () => []);
+  const unassigned = [];
+  for (let s = 0; s < model.sensors.length; s++) {
+    const row = model.affinity[s] || [];
+    let best = -1, bestMag = 0;
+    for (let z = 0; z < model.zones; z++) {
+      const mag = -Math.min(row[z] ?? 0, 0);  // cooling magnitude (≥0)
+      if (mag > bestMag) { bestMag = mag; best = z; }
+    }
+    if (best >= 0 && bestMag >= ASSIGN_MIN) byZone[best].push(s);
+    else unassigned.push(s);
+  }
+  // Fans assigned to each zone from the learned fan→zone correlator.
+  const fansByZone = Array.from({ length: model.zones }, () => []);
+  const fz = model.fan_zone || {};
+  Object.keys(fz).forEach(f => {
+    const [zone, conf] = fz[f];
+    if (zone >= 0 && zone < model.zones) fansByZone[zone].push({ name: f, conf });
+  });
+  return { byZone, unassigned, fansByZone };
+}
+
+// ── Zone card rendering (live values) ────────────────────────────────────────────
+function renderZones() {
+  const m = latestModel, s = latestStatus;
+  // Only need sensors to render zone cards; zones===0 is valid (empty cards).
+  if (!m || !m.sensors) return;
+  const a = assignSensors(m);
+  const container = document.getElementById('zones');
+
+  // (Re)build card DOM only when membership signature changes, so we don't
+  // thrash the canvas/Chart instances every 2 s.
+  const sig = JSON.stringify({ b: a.byZone, f: a.fansByZone.map(z => z.map(x => x.name)) });
+  if (container.dataset.sig !== sig) {
+    container.dataset.sig = sig;
+    container.innerHTML = a.byZone.map((sensors, z) => zoneCardHtml(z, sensors, a.fansByZone[z], m)).join('');
+    // Rebuild charts for each zone to match new membership.
+    for (const z in zoneCharts) { zoneCharts[z].destroy(); delete zoneCharts[z]; delete zoneSig[z]; }
+    applyHistory();  // populate fresh charts if history already loaded
+  }
+
+  // Live value updates (every poll).
+  a.byZone.forEach((sensors, z) => {
+    const pwm = (s && s.zone_pwm && s.zone_pwm[z] != null) ? s.zone_pwm[z] : null;
+    const pwmEl = document.getElementById(`z${z}-pwm`);
+    if (pwmEl) pwmEl.innerHTML = pwm != null ? `<span class="pwm-num">${Math.round(pwm)}</span>%` : '--';
+
+    sensors.forEach(si => {
+      const v = statusTemp(s, m.sensors[si]);
+      set(`z${z}-s${si}-temp`, fmtT(v), tempColor(v, sensorWarn(m, si), sensorCrit(m, si)));
+    });
+    a.fansByZone[z].forEach(f => {
+      const v = statusFan(s, f.name);
+      set(`z${z}-f-${f.name}`, fmtR(v), v != null && v < 500 ? 'crit' : 'ok');
+    });
+  });
+
+  renderOverview(m, s, a);
+  renderDiagnostics(m, s, a);
+}
+
+/// Update the power tile and any other status values that do not depend on the
+/// zone/model structure.  Called on every status poll so they render even
+/// before the model has loaded or when zones === 0.
+function renderStatus() {
+  const s = latestStatus;
+  setOv('ov_power', fmtW(s?.total_power_w), '');
+  set('total_power_w', fmtW(s?.total_power_w), '');
+}
+
+function setOv(id, text, cls) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = text; el.className = 'ov-value' + (cls ? ' ' + cls : ''); }
+}
+
+function renderOverview(m, s, a) {
+  const overview = document.getElementById('overview');
+  if (!overview) return;
+
+  // Remove previously-rendered dynamic tiles; keep the static power tile.
+  overview.querySelectorAll('.ov-dynamic').forEach(el => el.remove());
+
+  a.byZone.forEach((sensors, z) => {
+    const tint = ZONE_TINT[z % ZONE_TINT.length];
+
+    // Max temp across sensors assigned to this zone, plus its UNC for normalisation.
+    let maxTemp = null, maxWarn = 80, maxCrit = 95, maxUnc = null;
+    sensors.forEach(si => {
+      const v = statusTemp(s, m.sensors[si]);
+      if (v != null && (maxTemp == null || v > maxTemp)) {
+        maxTemp = v;
+        maxWarn = sensorWarn(m, si);
+        maxCrit = sensorCrit(m, si);
+        maxUnc = m.upper_noncritical && m.upper_noncritical[si] != null
+          ? m.upper_noncritical[si] : null;
+      }
+    });
+    const normPct = (maxTemp != null && maxUnc != null && maxUnc > 0)
+      ? Math.round(maxTemp / maxUnc * 100) : null;
+    const sensorLabels = sensors.map(si => m.sensors[si]).join(', ') || 'learning…';
+
+    // Max RPM + PWM for this zone's fans.
+    const fanObjs = a.fansByZone[z];
+    const fanRpms = fanObjs.map(f => statusFan(s, f.name)).filter(v => v != null);
+    const maxRpm = fanRpms.length ? Math.max(...fanRpms) : null;
+    const fanNames = fanObjs.length ? fanObjs.map(f => f.name).join(' / ') : 'learning…';
+    const pwm = s && s.zone_pwm && s.zone_pwm[z] != null ? Math.round(s.zone_pwm[z]) : null;
+
+    const tile = document.createElement('div');
+    tile.className = 'overview-tile ov-dynamic';
+    const normStr = normPct != null ? ` (${normPct}%)` : '';
+    tile.innerHTML =
+      `<span class="ov-label" style="color:${tint}">Zone ${z}</span>
+       <span class="ov-value ${tempColor(maxTemp, maxWarn, maxCrit)}">${fmtT(maxTemp)}<span style="font-size:13px;font-weight:400;color:var(--muted)">${normStr}</span></span>
+       <div class="ov-secondary">
+         <span class="ov-rpm ${maxRpm != null && maxRpm < 500 ? 'crit' : ''}">${fmtR(maxRpm)}</span>
+         <span class="ov-pwm">${pwm != null ? pwm + '% PWM' : '--'}</span>
+       </div>
+       <span class="ov-sub">${sensorLabels} · ${fanNames}</span>`;
+    overview.appendChild(tile);
+  });
+}
+
+function zoneCardHtml(z, sensors, fans, m) {
+  const tint = ZONE_TINT[z % ZONE_TINT.length];
+  const unc = m.zone_uncertainty ? m.zone_uncertainty[z] : null;
+  const uncTxt = unc == null ? '–' : unc.toFixed(1);
+  const fanList = fans.length ? fans.map(f => f.name).join(', ') : 'learning…';
+
+  let temps = sensors.map(si => {
+    const aff = (m.affinity[si][z] ?? 0).toFixed(3);
+    const tau = m.tau[si] != null ? Math.round(m.tau[si]) + 's' : '–';
+    return `<div class="metric-row">
+       <span class="metric-label">${m.sensors[si]}<span style="color:var(--muted);font-size:10px"> · ${aff} °C/% · τ${tau}</span></span>
+       <span class="metric-value" id="z${z}-s${si}-temp">--</span></div>`;
+  }).join('') || '<div class="metric-row"><span class="metric-label" style="color:var(--muted)">no sensors assigned yet</span></div>';
+
+  let fanRows = fans.map(f =>
+    `<div class="metric-row"><span class="metric-label">${f.name}<span style="color:var(--muted);font-size:10px"> · ${Math.round(f.conf*100)}%</span></span>
+     <span class="metric-value" id="z${z}-f-${f.name}">--</span></div>`
+  ).join('') || '<div class="metric-row"><span class="metric-label" style="color:var(--muted)">learning fan map…</span></div>';
+
+  return `<div class="zone-section" style="margin-bottom:20px">
+    <div class="zone-header">
+      <div class="zone-dot" style="background:${tint}"></div>
+      <h2>Zone ${z}</h2>
+      <span class="zone-desc">${fanList} · pred. unc. ${uncTxt} °C</span>
+      <span class="zone-pwm" title="commanded PWM">PWM <span id="z${z}-pwm">--</span></span>
+    </div>
+    <div class="zone-body">
+      <div class="zone-col"><div class="col-label">Sensors (by learned affinity)</div>${temps}</div>
+      <div class="zone-col"><div class="col-label">Fans</div>${fanRows}</div>
+      <div class="zone-col zone-chart-col"><div class="col-label">24 h history</div>
+        <canvas id="z${z}-chart"></canvas></div>
+    </div>
+  </div>`;
+}
+
+function renderDiagnostics(m, s, a) {
+  const el = document.getElementById('diag-body');
+  if (!el) return;
+
+  // Fans that belong to no zone (unassigned in the fan→zone correlator).
+  const assignedFans = new Set(a.fansByZone.flat().map(f => f.name));
+  const allFans = s && s.fans ? Object.keys(s.fans) : [];
+  const unassignedFans = allFans.filter(f => !assignedFans.has(f));
+  let faneSection = unassignedFans.length
+    ? unassignedFans.map(f => {
+        const v = statusFan(s, f);
+        return `<div class="metric-row"><span class="metric-label">${f}</span>
+          <span class="metric-value ${v != null && v < 500 ? 'crit' : 'ok'}">${fmtR(v)}</span></div>`;
+      }).join('')
+    : '<div class="metric-row"><span class="metric-label" style="color:var(--muted)">all fans zone-assigned</span></div>';
+
+  // Unassigned sensors (no clear zone affinity yet).
+  let unassigned = a.unassigned.map(si => {
+    const v = statusTemp(s, m.sensors[si]);
+    return `<div class="metric-row"><span class="metric-label">${m.sensors[si]}</span>
+      <span class="metric-value">${fmtT(v)}</span></div>`;
+  }).join('') || '<div class="metric-row"><span class="metric-label" style="color:var(--muted)">all sensors assigned</span></div>';
+
+  // Load sensitivity (°C per watt) per sensor.
+  let load = m.sensors.map((name, si) => {
+    const ls = m.load_sensitivity && m.load_sensitivity[si] != null ? m.load_sensitivity[si].toFixed(4) : '–';
+    return `<div class="metric-row"><span class="metric-label">${name}</span>
+      <span class="metric-value">${ls} °C/W</span></div>`;
+  }).join('');
+
+  el.innerHTML =
+    `<div class="zone-col"><div class="col-label">Unassigned fans</div>${faneSection}</div>
+     <div class="zone-col"><div class="col-label">Unassigned sensors</div>${unassigned}</div>
+     <div class="zone-col"><div class="col-label">Load sensitivity</div>${load}</div>`;
+}
+
+// ── History → per-zone charts ─────────────────────────────────────────────────────
+function applyHistory() {
+  const h = latestHistory, m = latestModel;
+  if (!h || !m || !m.sensors) return;
+  const labels = h.times;
+  const a = assignSensors(m);
+
+  a.byZone.forEach((sensors, z) => {
+    const canvas = document.getElementById(`z${z}-chart`);
+    if (!canvas) return;
+    const tempDs = sensors.map((si, i) => {
+      const name = m.sensors[si];
+      const d = dTemp(name, TEMP_PALETTE[i % TEMP_PALETTE.length]);
+      d.data = (h.temps && h.temps[name]) ? h.temps[name] : [];
+      return d;
+    });
+    const fanObjs = a.fansByZone[z];
+    const fanDs = fanObjs.map((f, i) => {
+      const d = dRpm(f.name, FAN_PALETTE[i % FAN_PALETTE.length]);
+      d.data = (h.fans && h.fans[f.name]) ? h.fans[f.name] : [];
+      return d;
+    });
+    const pwmDs = [];
+    const pwmSeries = h.zone_pwm && h.zone_pwm[z];
+    if (pwmSeries) {
+      const d = dPwm(`Zone ${z} PWM`, '#f87171');
+      d.data = pwmSeries;
+      pwmDs.push(d);
+    }
+    const sig = JSON.stringify({ t: sensors, f: fanObjs.map(x => x.name), p: pwmDs.length });
+    if (!zoneCharts[z] || zoneSig[z] !== sig) {
+      if (zoneCharts[z]) zoneCharts[z].destroy();
+      zoneCharts[z] = mkZoneChart(canvas, tempDs, fanDs, pwmDs);
+      zoneSig[z] = sig;
+    } else {
+      const c = zoneCharts[z];
+      c.data.labels = labels;
+      c.data.datasets.forEach((ds, i) => {
+        const all = [...tempDs, ...fanDs, ...pwmDs];
+        ds.data = all[i] ? all[i].data : [];
+      });
+      c.update();
+      return;
+    }
+    zoneCharts[z].data.labels = labels;
+    zoneCharts[z].update();
+  });
+
+  if (chartPower) { chartPower.data.labels = labels; chartPower.data.datasets[0].data = h.total_power_w; chartPower.update(); }
+}
+
+async function pollStatus() {
+  try {
+    const r = await fetch('/api/status');
+    if (r.ok) {
+      latestStatus = await r.json();
+      document.getElementById('age').textContent = 'updated ' + new Date().toLocaleTimeString();
+      document.getElementById('stale').style.display = latestStatus.stale ? 'block' : 'none';
+      // Power tile and overview values that never require zone/model data.
+      renderStatus();
+      // Zone cards and per-sensor live values (no-op until model is loaded).
+      renderZones();
+    }
+  } catch(e) { /* ignore */ }
+}
+
+async function loadHistory() {
+  try {
+    const r = await fetch('/api/history?hours=24');
+    if (!r.ok) return;
+    latestHistory = await r.json();
+    applyHistory();
+  } catch(e) { /* ignore */ }
+}
+
+pollStatus();
+loadHistory();
+setInterval(pollStatus, 2000);
+setInterval(loadHistory, 60000);
+
+// ── Fan control toggle ────────────────────────────────────────────────────────
+async function loadControlStatus() {
+  try {
+    const r = await fetch('/api/control/status');
+    if (!r.ok) return;
+    const s = await r.json();
+    const el = document.getElementById('ctrl-toggle');
+    const txt = document.getElementById('ctrl-status-text');
+    if (el) el.checked = s.enabled;
+    if (txt) {
+        txt.textContent = s.enabled ? 'enabled' : 'IPMI controlled';
+      txt.className = s.enabled ? 'ok' : 'warn';
+    }
+  } catch(e) { /* ignore */ }
+}
+
+async function onToggleChange(cb) {
+  const endpoint = cb.checked ? '/api/control/enable' : '/api/control/disable';
+  const txt = document.getElementById('ctrl-status-text');
+  try {
+    const r = await fetch(endpoint, { method: 'POST' });
+    if (r.ok) {
+      if (txt) {
+        txt.textContent = cb.checked ? 'enabled' : 'IPMI controlled';
+        txt.className = cb.checked ? 'ok' : 'warn';
+      }
+    } else {
+      cb.checked = !cb.checked; // revert on error
+    }
+  } catch(e) { cb.checked = !cb.checked; }
+}
+
+loadControlStatus();
+
+// ── Learned thermal model ────────────────────────────────────────────────────────
+async function loadModel() {
+  try {
+    const r = await fetch('/api/model');
+    if (!r.ok) return;
+    const m = await r.json();
+    if (!m.sensors) return;
+    latestModel = m;
+
+    // Compact fan→zone summary line under the model card intro.
+    const fz = m.fan_zone || {};
+    const parts = Object.keys(fz).map(f => {
+      const [zone, conf] = fz[f];
+      return `${f}→Z${zone} (${Math.round(conf * 100)}%)`;
+    });
+    const totalUpd = (m.updates || []).reduce((a, b) => a + b, 0);
+    const summary = document.getElementById('model-summary');
+    if (summary) {
+      summary.textContent =
+        (parts.length ? 'Fan→zone: ' + parts.join('  ·  ') : 'Fan→zone: learning…') +
+        `   ·   ${totalUpd} updates`;
+    }
+
+    // ── Affinity table ────────────────────────────────────────────────────────
+    const mat = document.getElementById('model-matrix');
+    if (mat) {
+      let h = '<table style="border-collapse:collapse;font-size:12px;width:100%">';
+      // Header row.
+      h += '<tr><th style="text-align:left;padding:4px 8px;color:var(--muted)">Sensor</th>';
+      for (let z = 0; z < m.zones; z++) {
+        const tint = ZONE_TINT[z % ZONE_TINT.length];
+        h += `<th style="padding:4px 8px;color:${tint}">Zone ${z} °C/%</th>`;
+      }
+      h += '<th style="padding:4px 8px;color:var(--muted)">τ (s)</th>';
+      h += '<th style="padding:4px 8px;color:var(--muted)">UNC °C</th>';
+      h += '<th style="padding:4px 8px;color:var(--muted)">updates</th></tr>';
+
+      for (let s = 0; s < m.sensors.length; s++) {
+        // Find the zone with the strongest cooling affinity for this sensor.
+        const row = m.affinity[s] || [];
+        let bestZ = -1, bestMag = 0;
+        for (let z = 0; z < m.zones; z++) {
+          const mag = -Math.min(row[z] ?? 0, 0);
+          if (mag > bestMag) { bestMag = mag; bestZ = z; }
+        }
+
+        const lbl = m.sensors[s];
+        h += `<tr><td style="padding:4px 8px">${lbl}</td>`;
+        for (let z = 0; z < m.zones; z++) {
+          const v = row[z] ?? 0;
+          const mag = Math.min(Math.abs(v) / 0.5, 1);
+          const bg = `rgba(16,185,129,${(mag * 0.6).toFixed(2)})`;
+          const bold = z === bestZ ? 'font-weight:700' : '';
+          h += `<td style="background:${bg};text-align:right;padding:4px 8px;font-variant-numeric:tabular-nums;${bold}">${v.toFixed(3)}</td>`;
+        }
+        const tau = m.tau[s] != null ? Math.round(m.tau[s]) : '–';
+        const unc = m.upper_noncritical && m.upper_noncritical[s] != null
+          ? m.upper_noncritical[s].toFixed(0) : '–';
+        h += `<td style="text-align:right;padding:4px 8px">${tau}</td>`;
+        h += `<td style="text-align:right;padding:4px 8px">${unc}</td>`;
+        h += `<td style="text-align:right;padding:4px 8px">${m.updates[s]}</td></tr>`;
+      }
+
+      // Zone uncertainty footer row.
+      if (m.zone_uncertainty) {
+        h += '<tr><td style="padding:4px 8px;color:var(--muted)">pred. unc. (°C)</td>';
+        for (let z = 0; z < m.zones; z++) {
+          const u = m.zone_uncertainty[z];
+          const txt = u.toFixed(1);
+          h += `<td style="text-align:right;padding:4px 8px;color:var(--muted)">${txt}</td>`;
+        }
+        h += '<td colspan="3"></td></tr>';
+      }
+      h += '</table>';
+      mat.innerHTML = h;
+    }
+
+    renderZones();
+    applyHistory();
+  } catch(e) { /* ignore */ }
+}
+
+loadModel();
+setInterval(loadModel, 5000);
+
+// ── Offline sensors ───────────────────────────────────────────────────────────
+async function loadOfflineSensors() {
+  try {
+    const r = await fetch('/api/sensors/absent');
+    if (!r.ok) return;
+    const d = await r.json();
+
+    const temps = d.temps || [];
+    const fans  = d.fans  || [];
+    const total = temps.length + fans.length;
+
+    const card    = document.getElementById('offline-card');
+    const body    = document.getElementById('offline-body');
+    const checked = document.getElementById('offline-checked');
+
+    const now = new Date();
+    const hh  = String(now.getHours()).padStart(2,'0');
+    const mm  = String(now.getMinutes()).padStart(2,'0');
+    const ss  = String(now.getSeconds()).padStart(2,'0');
+    if (checked) checked.textContent = `· last checked ${hh}:${mm}:${ss}`;
+
+    if (total === 0) {
+      if (card) card.style.display = 'none';
+      return;
+    }
+    if (card) card.style.display = '';
+
+    let h = '<table style="border-collapse:collapse;font-size:12px;width:100%">';
+    h += '<tr><th style="text-align:left;padding:4px 8px;color:var(--muted)">Sensor</th>'
+       + '<th style="text-align:left;padding:4px 8px;color:var(--muted)">Type</th></tr>';
+    for (const n of temps) {
+      h += `<tr><td style="padding:4px 8px">${n}</td>`
+         + `<td style="padding:4px 8px;color:var(--muted)">temperature</td></tr>`;
+    }
+    for (const n of fans) {
+      h += `<tr><td style="padding:4px 8px">${n}</td>`
+         + `<td style="padding:4px 8px;color:var(--muted)">fan</td></tr>`;
+    }
+    h += '</table>';
+    if (body) body.innerHTML = h;
+  } catch(e) { /* ignore */ }
+}
+
+loadOfflineSensors();
+setInterval(loadOfflineSensors, 30000);
+</script>
+</body>
+</html>

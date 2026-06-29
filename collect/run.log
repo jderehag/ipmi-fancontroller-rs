@@ -1,0 +1,428 @@
+[2026-06-23T16:54:17Z] === IPMI thermal collector starting (LIVE) ===
+[2026-06-23T16:54:17Z] CSV: /root/ipmi-fancontroller-rs/collect/experiment.csv
+[2026-06-23T16:54:17Z] Log: /root/ipmi-fancontroller-rs/collect/run.log
+[2026-06-23T16:54:17Z] BMC fan mode: 0x02 (Optimal)
+[2026-06-23T16:54:17Z] Starting from the beginning
+[2026-06-23T16:54:17Z] Total steps: 75  Remaining: 75
+[2026-06-23T16:54:17Z] === FAN CONFIG all_min  pwm=[0, 0, 0] ===
+[2026-06-23T16:54:17Z]   [all_min] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T16:54:35Z]   [all_min] Baseline reached: CPU1=47°C  CPU2=48°C  (after 17s)
+[2026-06-23T16:54:35Z]   START all_min/idle  [1/75]  workers=0  planned=120s
+[2026-06-23T16:56:37Z]   END all_min/idle  [1/75]  result=ok  elapsed=122s
+[2026-06-23T16:56:37Z]   START all_min/cpu_50  [2/75]  workers=32  planned=180s
+[2026-06-23T16:57:41Z]   all_min/cpu_50  [2/75]  steady at t=63s
+[2026-06-23T16:57:41Z]   END all_min/cpu_50  [2/75]  result=ok  elapsed=64s
+[2026-06-23T16:57:41Z]   START all_min/cpu_100  [3/75]  workers=32  planned=180s
+[2026-06-23T16:58:58Z]   SOFT ABORT all_min/cpu_100  [3/75]: CPU2 Temp=75.0C >= soft limit 75.0C
+[2026-06-23T16:58:59Z] SAFETY: all fans set to 100%
+[2026-06-23T16:58:59Z]   END all_min/cpu_100  [3/75]  result=soft_abort  elapsed=77s
+[2026-06-23T16:58:59Z] Soft abort on step 2 (all_min/cpu_100) — retrying after cool.
+[2026-06-23T16:58:59Z]   [all_min_retry] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T16:59:12Z] Received signal 2, shutting down cleanly.
+[2026-06-23T16:59:12Z] Fans restored to BMC Optimal mode.
+[2026-06-23T17:14:30Z] === IPMI thermal collector starting (LIVE) ===
+[2026-06-23T17:14:30Z] CSV: /root/ipmi-fancontroller-rs/collect/experiment.csv
+[2026-06-23T17:14:30Z] Log: /root/ipmi-fancontroller-rs/collect/run.log
+[2026-06-23T17:14:30Z] BMC fan mode: 0x02 (Optimal)
+[2026-06-23T17:14:30Z] Resuming after step 1 (all_min/cpu_50), truncated CSV to 65296 bytes
+[2026-06-23T17:14:30Z] Next step: 2 (all_min/cpu_100)
+[2026-06-23T17:14:30Z] Total steps: 75  Remaining: 73
+[2026-06-23T17:14:31Z]   START all_min/cpu_100  [3/75]  workers=32  planned=180s
+[2026-06-23T17:16:12Z]   SOFT ABORT all_min/cpu_100  [3/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T17:16:12Z] SAFETY: all fans set to 100%
+[2026-06-23T17:16:12Z]   END all_min/cpu_100  [3/75]  result=soft_abort  elapsed=102s
+[2026-06-23T17:16:12Z] Soft abort on step 2 (all_min/cpu_100) — skipping.
+[2026-06-23T17:16:12Z]   [all_min_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:18:10Z]   [all_min_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 116s)
+[2026-06-23T17:18:10Z] === FAN CONFIG z0_30  pwm=[30, 0, 0] ===
+[2026-06-23T17:18:10Z]   [z0_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:18:27Z]   [z0_30] Baseline reached: CPU1=48°C  CPU2=49°C  (after 16s)
+[2026-06-23T17:18:27Z]   START z0_30/idle  [4/75]  workers=0  planned=120s
+[2026-06-23T17:18:44Z]   z0_30/idle  [4/75]  steady at t=16s
+[2026-06-23T17:18:44Z]   END z0_30/idle  [4/75]  result=ok  elapsed=17s
+[2026-06-23T17:18:44Z]   START z0_30/cpu_50  [5/75]  workers=32  planned=180s
+[2026-06-23T17:19:44Z]   z0_30/cpu_50  [5/75]  steady at t=58s
+[2026-06-23T17:19:44Z]   END z0_30/cpu_50  [5/75]  result=ok  elapsed=59s
+[2026-06-23T17:19:44Z]   START z0_30/cpu_100  [6/75]  workers=32  planned=180s
+[2026-06-23T17:20:35Z]   z0_30/cpu_100  [6/75]  steady at t=50s
+[2026-06-23T17:20:36Z]   END z0_30/cpu_100  [6/75]  result=ok  elapsed=52s
+[2026-06-23T17:20:36Z] === FAN CONFIG z1_30  pwm=[0, 30, 0] ===
+[2026-06-23T17:20:36Z]   [z1_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:21:37Z]   [z1_30] Baseline reached: CPU1=48°C  CPU2=49°C  (after 60s)
+[2026-06-23T17:21:37Z]   START z1_30/idle  [7/75]  workers=0  planned=120s
+[2026-06-23T17:21:57Z]   z1_30/idle  [7/75]  steady at t=18s
+[2026-06-23T17:21:57Z]   END z1_30/idle  [7/75]  result=ok  elapsed=19s
+[2026-06-23T17:21:57Z]   START z1_30/cpu_50  [8/75]  workers=32  planned=180s
+[2026-06-23T17:22:48Z]   z1_30/cpu_50  [8/75]  steady at t=50s
+[2026-06-23T17:22:48Z]   END z1_30/cpu_50  [8/75]  result=ok  elapsed=51s
+[2026-06-23T17:22:48Z]   START z1_30/cpu_100  [9/75]  workers=32  planned=180s
+[2026-06-23T17:23:51Z]   z1_30/cpu_100  [9/75]  steady at t=61s
+[2026-06-23T17:23:51Z]   END z1_30/cpu_100  [9/75]  result=ok  elapsed=63s
+[2026-06-23T17:23:51Z] === FAN CONFIG z2_30  pwm=[0, 0, 30] ===
+[2026-06-23T17:23:51Z]   [z2_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:25:27Z]   [z2_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 94s)
+[2026-06-23T17:25:27Z]   START z2_30/idle  [10/75]  workers=0  planned=120s
+[2026-06-23T17:25:44Z]   z2_30/idle  [10/75]  steady at t=16s
+[2026-06-23T17:25:44Z]   END z2_30/idle  [10/75]  result=ok  elapsed=17s
+[2026-06-23T17:25:44Z]   START z2_30/cpu_50  [11/75]  workers=32  planned=180s
+[2026-06-23T17:27:47Z]   SOFT ABORT z2_30/cpu_50  [11/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T17:27:48Z] SAFETY: all fans set to 100%
+[2026-06-23T17:27:48Z]   END z2_30/cpu_50  [11/75]  result=soft_abort  elapsed=124s
+[2026-06-23T17:27:48Z] Soft abort on step 10 (z2_30/cpu_50) — skipping.
+[2026-06-23T17:27:48Z]   [z2_30_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:29:50Z]   [z2_30_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 121s)
+[2026-06-23T17:29:51Z]   START z2_30/cpu_100  [12/75]  workers=32  planned=180s
+[2026-06-23T17:30:57Z]   z2_30/cpu_100  [12/75]  steady at t=65s
+[2026-06-23T17:30:57Z]   END z2_30/cpu_100  [12/75]  result=ok  elapsed=66s
+[2026-06-23T17:30:57Z] === FAN CONFIG z0_60  pwm=[60, 0, 0] ===
+[2026-06-23T17:30:57Z]   [z0_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:31:24Z] Received signal 2, shutting down cleanly.
+[2026-06-23T17:31:24Z] Fans restored to BMC Optimal mode.
+[2026-06-23T17:37:57Z] === IPMI thermal collector starting (LIVE) ===
+[2026-06-23T17:37:57Z] CSV: /root/ipmi-fancontroller-rs/collect/experiment.csv
+[2026-06-23T17:37:57Z] Log: /root/ipmi-fancontroller-rs/collect/run.log
+[2026-06-23T17:37:57Z] BMC fan mode: 0x02 (Optimal)
+[2026-06-23T17:37:57Z] Starting from the beginning
+[2026-06-23T17:37:57Z] Total steps: 75  Remaining: 75
+[2026-06-23T17:37:57Z] === FAN CONFIG all_min  pwm=[1, 1, 1] ===
+[2026-06-23T17:37:57Z]   [all_min] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:38:31Z]   [all_min] Baseline reached: CPU1=49°C  CPU2=48°C  (after 33s)
+[2026-06-23T17:38:31Z]   START all_min/idle  [1/75]  workers=0  planned=120s
+[2026-06-23T17:38:48Z]   all_min/idle  [1/75]  steady at t=16s
+[2026-06-23T17:38:48Z]   END all_min/idle  [1/75]  result=ok  elapsed=17s
+[2026-06-23T17:38:49Z]   START all_min/cpu_50  [2/75]  workers=32  planned=180s
+[2026-06-23T17:39:37Z]   all_min/cpu_50  [2/75]  steady at t=47s
+[2026-06-23T17:39:37Z]   END all_min/cpu_50  [2/75]  result=ok  elapsed=49s
+[2026-06-23T17:39:37Z]   START all_min/cpu_100  [3/75]  workers=32  planned=180s
+[2026-06-23T17:40:32Z]   all_min/cpu_100  [3/75]  steady at t=53s
+[2026-06-23T17:40:32Z]   END all_min/cpu_100  [3/75]  result=ok  elapsed=55s
+[2026-06-23T17:40:32Z] === FAN CONFIG z0_30  pwm=[30, 1, 1] ===
+[2026-06-23T17:40:32Z]   [z0_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:41:30Z]   [z0_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 56s)
+[2026-06-23T17:41:30Z]   START z0_30/idle  [4/75]  workers=0  planned=120s
+[2026-06-23T17:41:47Z]   z0_30/idle  [4/75]  steady at t=16s
+[2026-06-23T17:41:47Z]   END z0_30/idle  [4/75]  result=ok  elapsed=17s
+[2026-06-23T17:41:47Z]   START z0_30/cpu_50  [5/75]  workers=32  planned=180s
+[2026-06-23T17:43:06Z]   z0_30/cpu_50  [5/75]  steady at t=77s
+[2026-06-23T17:43:06Z]   END z0_30/cpu_50  [5/75]  result=ok  elapsed=79s
+[2026-06-23T17:43:06Z]   START z0_30/cpu_100  [6/75]  workers=32  planned=180s
+[2026-06-23T17:44:05Z]   z0_30/cpu_100  [6/75]  steady at t=57s
+[2026-06-23T17:44:05Z]   END z0_30/cpu_100  [6/75]  result=ok  elapsed=59s
+[2026-06-23T17:44:05Z] === FAN CONFIG z1_30  pwm=[1, 30, 1] ===
+[2026-06-23T17:44:05Z]   [z1_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:45:13Z]   [z1_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 67s)
+[2026-06-23T17:45:13Z]   START z1_30/idle  [7/75]  workers=0  planned=120s
+[2026-06-23T17:45:30Z]   z1_30/idle  [7/75]  steady at t=16s
+[2026-06-23T17:45:30Z]   END z1_30/idle  [7/75]  result=ok  elapsed=17s
+[2026-06-23T17:45:30Z]   START z1_30/cpu_50  [8/75]  workers=32  planned=180s
+[2026-06-23T17:46:19Z]   z1_30/cpu_50  [8/75]  steady at t=48s
+[2026-06-23T17:46:19Z]   END z1_30/cpu_50  [8/75]  result=ok  elapsed=49s
+[2026-06-23T17:46:19Z]   START z1_30/cpu_100  [9/75]  workers=32  planned=180s
+[2026-06-23T17:47:55Z]   SOFT ABORT z1_30/cpu_100  [9/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T17:47:55Z] SAFETY: all fans set to 100%
+[2026-06-23T17:47:55Z]   END z1_30/cpu_100  [9/75]  result=soft_abort  elapsed=96s
+[2026-06-23T17:47:55Z] Soft abort on step 8 (z1_30/cpu_100) — skipping.
+[2026-06-23T17:47:55Z]   [z1_30_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:50:00Z]   [z1_30_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 123s)
+[2026-06-23T17:50:00Z] === FAN CONFIG z2_30  pwm=[1, 1, 30] ===
+[2026-06-23T17:50:00Z]   [z2_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:50:19Z]   [z2_30] Baseline reached: CPU1=49°C  CPU2=48°C  (after 18s)
+[2026-06-23T17:50:19Z]   START z2_30/idle  [10/75]  workers=0  planned=120s
+[2026-06-23T17:50:36Z]   z2_30/idle  [10/75]  steady at t=16s
+[2026-06-23T17:50:36Z]   END z2_30/idle  [10/75]  result=ok  elapsed=17s
+[2026-06-23T17:50:36Z]   START z2_30/cpu_50  [11/75]  workers=32  planned=180s
+[2026-06-23T17:52:55Z]   SOFT ABORT z2_30/cpu_50  [11/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T17:52:56Z] SAFETY: all fans set to 100%
+[2026-06-23T17:52:56Z]   END z2_30/cpu_50  [11/75]  result=soft_abort  elapsed=140s
+[2026-06-23T17:52:56Z] Soft abort on step 10 (z2_30/cpu_50) — skipping.
+[2026-06-23T17:52:56Z]   [z2_30_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:55:06Z]   [z2_30_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 129s)
+[2026-06-23T17:55:07Z]   START z2_30/cpu_100  [12/75]  workers=32  planned=180s
+[2026-06-23T17:56:44Z]   SOFT ABORT z2_30/cpu_100  [12/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T17:56:44Z] SAFETY: all fans set to 100%
+[2026-06-23T17:56:44Z]   END z2_30/cpu_100  [12/75]  result=soft_abort  elapsed=98s
+[2026-06-23T17:56:44Z] Soft abort on step 11 (z2_30/cpu_100) — skipping.
+[2026-06-23T17:56:44Z]   [z2_30_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:59:07Z]   [z2_30_postcool] Baseline reached: CPU1=49°C  CPU2=48°C  (after 141s)
+[2026-06-23T17:59:07Z] === FAN CONFIG z0_60  pwm=[60, 1, 1] ===
+[2026-06-23T17:59:07Z]   [z0_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T17:59:25Z]   [z0_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 17s)
+[2026-06-23T17:59:25Z]   START z0_60/idle  [13/75]  workers=0  planned=120s
+[2026-06-23T17:59:42Z]   z0_60/idle  [13/75]  steady at t=16s
+[2026-06-23T17:59:42Z]   END z0_60/idle  [13/75]  result=ok  elapsed=17s
+[2026-06-23T17:59:43Z]   START z0_60/cpu_50  [14/75]  workers=32  planned=180s
+[2026-06-23T18:00:34Z]   z0_60/cpu_50  [14/75]  steady at t=50s
+[2026-06-23T18:00:34Z]   END z0_60/cpu_50  [14/75]  result=ok  elapsed=51s
+[2026-06-23T18:00:34Z]   START z0_60/cpu_100  [15/75]  workers=32  planned=180s
+[2026-06-23T18:01:31Z]   z0_60/cpu_100  [15/75]  steady at t=56s
+[2026-06-23T18:01:31Z]   END z0_60/cpu_100  [15/75]  result=ok  elapsed=57s
+[2026-06-23T18:01:31Z] === FAN CONFIG z1_60  pwm=[1, 60, 1] ===
+[2026-06-23T18:01:31Z]   [z1_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:02:50Z]   [z1_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 77s)
+[2026-06-23T18:02:50Z]   START z1_60/idle  [16/75]  workers=0  planned=120s
+[2026-06-23T18:03:08Z]   z1_60/idle  [16/75]  steady at t=17s
+[2026-06-23T18:03:08Z]   END z1_60/idle  [16/75]  result=ok  elapsed=18s
+[2026-06-23T18:03:08Z]   START z1_60/cpu_50  [17/75]  workers=32  planned=180s
+[2026-06-23T18:03:57Z]   z1_60/cpu_50  [17/75]  steady at t=48s
+[2026-06-23T18:03:57Z]   END z1_60/cpu_50  [17/75]  result=ok  elapsed=49s
+[2026-06-23T18:03:57Z]   START z1_60/cpu_100  [18/75]  workers=32  planned=180s
+[2026-06-23T18:04:55Z]   z1_60/cpu_100  [18/75]  steady at t=56s
+[2026-06-23T18:04:55Z]   END z1_60/cpu_100  [18/75]  result=ok  elapsed=58s
+[2026-06-23T18:04:55Z] === FAN CONFIG z2_60  pwm=[1, 1, 60] ===
+[2026-06-23T18:04:55Z]   [z2_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:06:00Z]   [z2_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 63s)
+[2026-06-23T18:06:00Z]   START z2_60/idle  [19/75]  workers=0  planned=120s
+[2026-06-23T18:06:18Z]   z2_60/idle  [19/75]  steady at t=17s
+[2026-06-23T18:06:18Z]   END z2_60/idle  [19/75]  result=ok  elapsed=18s
+[2026-06-23T18:06:18Z]   START z2_60/cpu_50  [20/75]  workers=32  planned=180s
+[2026-06-23T18:08:40Z]   SOFT ABORT z2_60/cpu_50  [20/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:08:40Z] SAFETY: all fans set to 100%
+[2026-06-23T18:08:40Z]   END z2_60/cpu_50  [20/75]  result=soft_abort  elapsed=142s
+[2026-06-23T18:08:40Z] Soft abort on step 19 (z2_60/cpu_50) — skipping.
+[2026-06-23T18:08:40Z]   [z2_60_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:10:44Z]   [z2_60_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 123s)
+[2026-06-23T18:10:45Z]   START z2_60/cpu_100  [21/75]  workers=32  planned=180s
+[2026-06-23T18:12:21Z]   SOFT ABORT z2_60/cpu_100  [21/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:12:21Z] SAFETY: all fans set to 100%
+[2026-06-23T18:12:21Z]   END z2_60/cpu_100  [21/75]  result=soft_abort  elapsed=96s
+[2026-06-23T18:12:21Z] Soft abort on step 20 (z2_60/cpu_100) — skipping.
+[2026-06-23T18:12:21Z]   [z2_60_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:14:45Z]   [z2_60_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 143s)
+[2026-06-23T18:14:45Z] === FAN CONFIG z0_100  pwm=[100, 1, 1] ===
+[2026-06-23T18:14:45Z]   [z0_100] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:15:02Z]   [z0_100] Baseline reached: CPU1=49°C  CPU2=49°C  (after 16s)
+[2026-06-23T18:15:03Z]   START z0_100/idle  [22/75]  workers=0  planned=120s
+[2026-06-23T18:15:20Z]   z0_100/idle  [22/75]  steady at t=16s
+[2026-06-23T18:15:20Z]   END z0_100/idle  [22/75]  result=ok  elapsed=17s
+[2026-06-23T18:15:20Z]   START z0_100/cpu_50  [23/75]  workers=32  planned=180s
+[2026-06-23T18:16:08Z]   z0_100/cpu_50  [23/75]  steady at t=47s
+[2026-06-23T18:16:08Z]   END z0_100/cpu_50  [23/75]  result=ok  elapsed=48s
+[2026-06-23T18:16:08Z]   START z0_100/cpu_100  [24/75]  workers=32  planned=180s
+[2026-06-23T18:17:07Z]   z0_100/cpu_100  [24/75]  steady at t=57s
+[2026-06-23T18:17:07Z]   END z0_100/cpu_100  [24/75]  result=ok  elapsed=59s
+[2026-06-23T18:17:07Z] === FAN CONFIG z1_100  pwm=[1, 100, 1] ===
+[2026-06-23T18:17:07Z]   [z1_100] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:18:28Z]   [z1_100] Baseline reached: CPU1=49°C  CPU2=49°C  (after 80s)
+[2026-06-23T18:18:29Z]   START z1_100/idle  [25/75]  workers=0  planned=120s
+[2026-06-23T18:18:48Z]   z1_100/idle  [25/75]  steady at t=17s
+[2026-06-23T18:18:48Z]   END z1_100/idle  [25/75]  result=ok  elapsed=19s
+[2026-06-23T18:18:48Z]   START z1_100/cpu_50  [26/75]  workers=32  planned=180s
+[2026-06-23T18:21:15Z]   SOFT ABORT z1_100/cpu_50  [26/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:21:15Z] SAFETY: all fans set to 100%
+[2026-06-23T18:21:15Z]   END z1_100/cpu_50  [26/75]  result=soft_abort  elapsed=147s
+[2026-06-23T18:21:15Z] Soft abort on step 25 (z1_100/cpu_50) — skipping.
+[2026-06-23T18:21:15Z]   [z1_100_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:23:13Z]   [z1_100_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 117s)
+[2026-06-23T18:23:14Z]   START z1_100/cpu_100  [27/75]  workers=32  planned=180s
+[2026-06-23T18:24:10Z]   z1_100/cpu_100  [27/75]  steady at t=56s
+[2026-06-23T18:24:11Z]   END z1_100/cpu_100  [27/75]  result=ok  elapsed=57s
+[2026-06-23T18:24:11Z] === FAN CONFIG z2_100  pwm=[1, 1, 100] ===
+[2026-06-23T18:24:11Z]   [z2_100] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:25:09Z]   [z2_100] Baseline reached: CPU1=49°C  CPU2=49°C  (after 58s)
+[2026-06-23T18:25:10Z]   START z2_100/idle  [28/75]  workers=0  planned=120s
+[2026-06-23T18:25:29Z]   z2_100/idle  [28/75]  steady at t=18s
+[2026-06-23T18:25:29Z]   END z2_100/idle  [28/75]  result=ok  elapsed=20s
+[2026-06-23T18:25:29Z]   START z2_100/cpu_50  [29/75]  workers=32  planned=180s
+[2026-06-23T18:27:42Z]   SOFT ABORT z2_100/cpu_50  [29/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:27:43Z] SAFETY: all fans set to 100%
+[2026-06-23T18:27:43Z]   END z2_100/cpu_50  [29/75]  result=soft_abort  elapsed=133s
+[2026-06-23T18:27:43Z] Soft abort on step 28 (z2_100/cpu_50) — skipping.
+[2026-06-23T18:27:43Z]   [z2_100_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:30:12Z]   [z2_100_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 148s)
+[2026-06-23T18:30:12Z]   START z2_100/cpu_100  [30/75]  workers=32  planned=180s
+[2026-06-23T18:31:10Z]   z2_100/cpu_100  [30/75]  steady at t=56s
+[2026-06-23T18:31:10Z]   END z2_100/cpu_100  [30/75]  result=ok  elapsed=57s
+[2026-06-23T18:31:10Z] === FAN CONFIG z01_30  pwm=[30, 30, 1] ===
+[2026-06-23T18:31:10Z]   [z01_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:32:10Z]   [z01_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 59s)
+[2026-06-23T18:32:10Z]   START z01_30/idle  [31/75]  workers=0  planned=120s
+[2026-06-23T18:32:28Z]   z01_30/idle  [31/75]  steady at t=16s
+[2026-06-23T18:32:28Z]   END z01_30/idle  [31/75]  result=ok  elapsed=17s
+[2026-06-23T18:32:28Z]   START z01_30/cpu_50  [32/75]  workers=32  planned=180s
+[2026-06-23T18:33:17Z]   z01_30/cpu_50  [32/75]  steady at t=48s
+[2026-06-23T18:33:17Z]   END z01_30/cpu_50  [32/75]  result=ok  elapsed=49s
+[2026-06-23T18:33:17Z]   START z01_30/cpu_100  [33/75]  workers=32  planned=180s
+[2026-06-23T18:34:14Z]   z01_30/cpu_100  [33/75]  steady at t=55s
+[2026-06-23T18:34:14Z]   END z01_30/cpu_100  [33/75]  result=ok  elapsed=57s
+[2026-06-23T18:34:14Z] === FAN CONFIG z01_60  pwm=[60, 60, 1] ===
+[2026-06-23T18:34:14Z]   [z01_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:35:27Z]   [z01_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 72s)
+[2026-06-23T18:35:28Z]   START z01_60/idle  [34/75]  workers=0  planned=120s
+[2026-06-23T18:35:46Z]   z01_60/idle  [34/75]  steady at t=17s
+[2026-06-23T18:35:46Z]   END z01_60/idle  [34/75]  result=ok  elapsed=18s
+[2026-06-23T18:35:46Z]   START z01_60/cpu_50  [35/75]  workers=32  planned=180s
+[2026-06-23T18:36:35Z]   z01_60/cpu_50  [35/75]  steady at t=48s
+[2026-06-23T18:36:36Z]   END z01_60/cpu_50  [35/75]  result=ok  elapsed=49s
+[2026-06-23T18:36:36Z]   START z01_60/cpu_100  [36/75]  workers=32  planned=180s
+[2026-06-23T18:37:39Z]   z01_60/cpu_100  [36/75]  steady at t=61s
+[2026-06-23T18:37:39Z]   END z01_60/cpu_100  [36/75]  result=ok  elapsed=63s
+[2026-06-23T18:37:39Z] === FAN CONFIG z02_30  pwm=[30, 1, 30] ===
+[2026-06-23T18:37:39Z]   [z02_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:38:45Z]   [z02_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 65s)
+[2026-06-23T18:38:45Z]   START z02_30/idle  [37/75]  workers=0  planned=120s
+[2026-06-23T18:39:02Z]   z02_30/idle  [37/75]  steady at t=16s
+[2026-06-23T18:39:02Z]   END z02_30/idle  [37/75]  result=ok  elapsed=17s
+[2026-06-23T18:39:02Z]   START z02_30/cpu_50  [38/75]  workers=32  planned=180s
+[2026-06-23T18:39:53Z]   z02_30/cpu_50  [38/75]  steady at t=50s
+[2026-06-23T18:39:54Z]   END z02_30/cpu_50  [38/75]  result=ok  elapsed=51s
+[2026-06-23T18:39:54Z]   START z02_30/cpu_100  [39/75]  workers=32  planned=180s
+[2026-06-23T18:40:51Z]   z02_30/cpu_100  [39/75]  steady at t=56s
+[2026-06-23T18:40:51Z]   END z02_30/cpu_100  [39/75]  result=ok  elapsed=58s
+[2026-06-23T18:40:51Z] === FAN CONFIG z02_60  pwm=[60, 1, 60] ===
+[2026-06-23T18:40:51Z]   [z02_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:42:25Z]   [z02_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 92s)
+[2026-06-23T18:42:25Z]   START z02_60/idle  [40/75]  workers=0  planned=120s
+[2026-06-23T18:42:43Z]   z02_60/idle  [40/75]  steady at t=17s
+[2026-06-23T18:42:43Z]   END z02_60/idle  [40/75]  result=ok  elapsed=18s
+[2026-06-23T18:42:44Z]   START z02_60/cpu_50  [41/75]  workers=32  planned=180s
+[2026-06-23T18:43:34Z]   z02_60/cpu_50  [41/75]  steady at t=50s
+[2026-06-23T18:43:35Z]   END z02_60/cpu_50  [41/75]  result=ok  elapsed=51s
+[2026-06-23T18:43:35Z]   START z02_60/cpu_100  [42/75]  workers=32  planned=180s
+[2026-06-23T18:44:33Z]   z02_60/cpu_100  [42/75]  steady at t=56s
+[2026-06-23T18:44:33Z]   END z02_60/cpu_100  [42/75]  result=ok  elapsed=58s
+[2026-06-23T18:44:33Z] === FAN CONFIG z12_30  pwm=[1, 30, 30] ===
+[2026-06-23T18:44:33Z]   [z12_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:46:37Z]   [z12_30] Baseline reached: CPU1=49°C  CPU2=48°C  (after 123s)
+[2026-06-23T18:46:37Z]   START z12_30/idle  [43/75]  workers=0  planned=120s
+[2026-06-23T18:46:56Z]   z12_30/idle  [43/75]  steady at t=18s
+[2026-06-23T18:46:56Z]   END z12_30/idle  [43/75]  result=ok  elapsed=19s
+[2026-06-23T18:46:56Z]   START z12_30/cpu_50  [44/75]  workers=32  planned=180s
+[2026-06-23T18:49:05Z]   SOFT ABORT z12_30/cpu_50  [44/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:49:05Z] SAFETY: all fans set to 100%
+[2026-06-23T18:49:05Z]   END z12_30/cpu_50  [44/75]  result=soft_abort  elapsed=129s
+[2026-06-23T18:49:05Z] Soft abort on step 43 (z12_30/cpu_50) — skipping.
+[2026-06-23T18:49:05Z]   [z12_30_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:52:42Z]   [z12_30_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 215s)
+[2026-06-23T18:52:42Z]   START z12_30/cpu_100  [45/75]  workers=32  planned=180s
+[2026-06-23T18:53:39Z]   z12_30/cpu_100  [45/75]  steady at t=55s
+[2026-06-23T18:53:39Z]   END z12_30/cpu_100  [45/75]  result=ok  elapsed=57s
+[2026-06-23T18:53:39Z] === FAN CONFIG z12_60  pwm=[1, 60, 60] ===
+[2026-06-23T18:53:39Z]   [z12_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T18:55:19Z]   [z12_60] Baseline reached: CPU1=49°C  CPU2=48°C  (after 99s)
+[2026-06-23T18:55:19Z]   START z12_60/idle  [46/75]  workers=0  planned=120s
+[2026-06-23T18:55:36Z]   z12_60/idle  [46/75]  steady at t=16s
+[2026-06-23T18:55:36Z]   END z12_60/idle  [46/75]  result=ok  elapsed=17s
+[2026-06-23T18:55:36Z]   START z12_60/cpu_50  [47/75]  workers=32  planned=180s
+[2026-06-23T18:57:45Z]   SOFT ABORT z12_60/cpu_50  [47/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T18:57:46Z] SAFETY: all fans set to 100%
+[2026-06-23T18:57:46Z]   END z12_60/cpu_50  [47/75]  result=soft_abort  elapsed=130s
+[2026-06-23T18:57:46Z] Soft abort on step 46 (z12_60/cpu_50) — skipping.
+[2026-06-23T18:57:46Z]   [z12_60_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:00:15Z]   [z12_60_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 147s)
+[2026-06-23T19:00:15Z]   START z12_60/cpu_100  [48/75]  workers=32  planned=180s
+[2026-06-23T19:01:12Z]   z12_60/cpu_100  [48/75]  steady at t=56s
+[2026-06-23T19:01:12Z]   END z12_60/cpu_100  [48/75]  result=ok  elapsed=58s
+[2026-06-23T19:01:12Z] === FAN CONFIG z0hi_z1lo  pwm=[60, 30, 1] ===
+[2026-06-23T19:01:12Z]   [z0hi_z1lo] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:02:10Z]   [z0hi_z1lo] Baseline reached: CPU1=49°C  CPU2=49°C  (after 56s)
+[2026-06-23T19:02:10Z]   START z0hi_z1lo/idle  [49/75]  workers=0  planned=120s
+[2026-06-23T19:02:27Z]   z0hi_z1lo/idle  [49/75]  steady at t=16s
+[2026-06-23T19:02:27Z]   END z0hi_z1lo/idle  [49/75]  result=ok  elapsed=17s
+[2026-06-23T19:02:27Z]   START z0hi_z1lo/cpu_50  [50/75]  workers=32  planned=180s
+[2026-06-23T19:03:22Z]   z0hi_z1lo/cpu_50  [50/75]  steady at t=54s
+[2026-06-23T19:03:22Z]   END z0hi_z1lo/cpu_50  [50/75]  result=ok  elapsed=55s
+[2026-06-23T19:03:23Z]   START z0hi_z1lo/cpu_100  [51/75]  workers=32  planned=180s
+[2026-06-23T19:04:21Z]   z0hi_z1lo/cpu_100  [51/75]  steady at t=57s
+[2026-06-23T19:04:21Z]   END z0hi_z1lo/cpu_100  [51/75]  result=ok  elapsed=59s
+[2026-06-23T19:04:21Z] === FAN CONFIG z0lo_z1hi  pwm=[30, 60, 1] ===
+[2026-06-23T19:04:21Z]   [z0lo_z1hi] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:05:21Z]   [z0lo_z1hi] Baseline reached: CPU1=49°C  CPU2=49°C  (after 58s)
+[2026-06-23T19:05:21Z]   START z0lo_z1hi/idle  [52/75]  workers=0  planned=120s
+[2026-06-23T19:05:39Z]   z0lo_z1hi/idle  [52/75]  steady at t=17s
+[2026-06-23T19:05:39Z]   END z0lo_z1hi/idle  [52/75]  result=ok  elapsed=18s
+[2026-06-23T19:05:40Z]   START z0lo_z1hi/cpu_50  [53/75]  workers=32  planned=180s
+[2026-06-23T19:07:33Z]   z0lo_z1hi/cpu_50  [53/75]  steady at t=112s
+[2026-06-23T19:07:33Z]   END z0lo_z1hi/cpu_50  [53/75]  result=ok  elapsed=114s
+[2026-06-23T19:07:33Z]   START z0lo_z1hi/cpu_100  [54/75]  workers=32  planned=180s
+[2026-06-23T19:08:46Z]   z0lo_z1hi/cpu_100  [54/75]  steady at t=71s
+[2026-06-23T19:08:46Z]   END z0lo_z1hi/cpu_100  [54/75]  result=ok  elapsed=73s
+[2026-06-23T19:08:46Z] === FAN CONFIG z0hi_z2lo  pwm=[60, 1, 30] ===
+[2026-06-23T19:08:46Z]   [z0hi_z2lo] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:10:10Z]   [z0hi_z2lo] Baseline reached: CPU1=49°C  CPU2=49°C  (after 82s)
+[2026-06-23T19:10:10Z]   START z0hi_z2lo/idle  [55/75]  workers=0  planned=120s
+[2026-06-23T19:10:28Z]   z0hi_z2lo/idle  [55/75]  steady at t=17s
+[2026-06-23T19:10:28Z]   END z0hi_z2lo/idle  [55/75]  result=ok  elapsed=18s
+[2026-06-23T19:10:29Z]   START z0hi_z2lo/cpu_50  [56/75]  workers=32  planned=180s
+[2026-06-23T19:11:19Z]   z0hi_z2lo/cpu_50  [56/75]  steady at t=49s
+[2026-06-23T19:11:19Z]   END z0hi_z2lo/cpu_50  [56/75]  result=ok  elapsed=50s
+[2026-06-23T19:11:19Z]   START z0hi_z2lo/cpu_100  [57/75]  workers=32  planned=180s
+[2026-06-23T19:12:26Z]   z0hi_z2lo/cpu_100  [57/75]  steady at t=65s
+[2026-06-23T19:12:26Z]   END z0hi_z2lo/cpu_100  [57/75]  result=ok  elapsed=67s
+[2026-06-23T19:12:26Z] === FAN CONFIG z0lo_z2hi  pwm=[30, 1, 60] ===
+[2026-06-23T19:12:26Z]   [z0lo_z2hi] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:13:33Z]   [z0lo_z2hi] Baseline reached: CPU1=49°C  CPU2=49°C  (after 65s)
+[2026-06-23T19:13:33Z]   START z0lo_z2hi/idle  [58/75]  workers=0  planned=120s
+[2026-06-23T19:13:52Z]   z0lo_z2hi/idle  [58/75]  steady at t=18s
+[2026-06-23T19:13:52Z]   END z0lo_z2hi/idle  [58/75]  result=ok  elapsed=19s
+[2026-06-23T19:13:53Z]   START z0lo_z2hi/cpu_50  [59/75]  workers=32  planned=180s
+[2026-06-23T19:14:42Z]   z0lo_z2hi/cpu_50  [59/75]  steady at t=48s
+[2026-06-23T19:14:42Z]   END z0lo_z2hi/cpu_50  [59/75]  result=ok  elapsed=49s
+[2026-06-23T19:14:42Z]   START z0lo_z2hi/cpu_100  [60/75]  workers=32  planned=180s
+[2026-06-23T19:15:39Z]   z0lo_z2hi/cpu_100  [60/75]  steady at t=55s
+[2026-06-23T19:15:39Z]   END z0lo_z2hi/cpu_100  [60/75]  result=ok  elapsed=57s
+[2026-06-23T19:15:39Z] === FAN CONFIG z1hi_z2lo  pwm=[1, 60, 30] ===
+[2026-06-23T19:15:39Z]   [z1hi_z2lo] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:17:02Z]   [z1hi_z2lo] Baseline reached: CPU1=49°C  CPU2=49°C  (after 81s)
+[2026-06-23T19:17:02Z]   START z1hi_z2lo/idle  [61/75]  workers=0  planned=120s
+[2026-06-23T19:17:19Z]   z1hi_z2lo/idle  [61/75]  steady at t=16s
+[2026-06-23T19:17:19Z]   END z1hi_z2lo/idle  [61/75]  result=ok  elapsed=17s
+[2026-06-23T19:17:19Z]   START z1hi_z2lo/cpu_50  [62/75]  workers=32  planned=180s
+[2026-06-23T19:19:42Z]   SOFT ABORT z1hi_z2lo/cpu_50  [62/75]: CPU2 Temp=80.0C >= soft limit 80.0C
+[2026-06-23T19:19:42Z] SAFETY: all fans set to 100%
+[2026-06-23T19:19:42Z]   END z1hi_z2lo/cpu_50  [62/75]  result=soft_abort  elapsed=143s
+[2026-06-23T19:19:42Z] Soft abort on step 61 (z1hi_z2lo/cpu_50) — skipping.
+[2026-06-23T19:19:42Z]   [z1hi_z2lo_postcool] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:21:53Z]   [z1hi_z2lo_postcool] Baseline reached: CPU1=49°C  CPU2=49°C  (after 129s)
+[2026-06-23T19:21:53Z]   START z1hi_z2lo/cpu_100  [63/75]  workers=32  planned=180s
+[2026-06-23T19:22:56Z]   z1hi_z2lo/cpu_100  [63/75]  steady at t=61s
+[2026-06-23T19:22:56Z]   END z1hi_z2lo/cpu_100  [63/75]  result=ok  elapsed=63s
+[2026-06-23T19:22:56Z] === FAN CONFIG z1lo_z2hi  pwm=[1, 30, 60] ===
+[2026-06-23T19:22:56Z]   [z1lo_z2hi] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:24:02Z]   [z1lo_z2hi] Baseline reached: CPU1=49°C  CPU2=48°C  (after 65s)
+[2026-06-23T19:24:02Z]   START z1lo_z2hi/idle  [64/75]  workers=0  planned=120s
+[2026-06-23T19:24:19Z]   z1lo_z2hi/idle  [64/75]  steady at t=16s
+[2026-06-23T19:24:19Z]   END z1lo_z2hi/idle  [64/75]  result=ok  elapsed=17s
+[2026-06-23T19:24:19Z]   START z1lo_z2hi/cpu_50  [65/75]  workers=32  planned=180s
+[2026-06-23T19:25:09Z]   z1lo_z2hi/cpu_50  [65/75]  steady at t=49s
+[2026-06-23T19:25:09Z]   END z1lo_z2hi/cpu_50  [65/75]  result=ok  elapsed=50s
+[2026-06-23T19:25:09Z]   START z1lo_z2hi/cpu_100  [66/75]  workers=32  planned=180s
+[2026-06-23T19:26:06Z]   z1lo_z2hi/cpu_100  [66/75]  steady at t=55s
+[2026-06-23T19:26:07Z]   END z1lo_z2hi/cpu_100  [66/75]  result=ok  elapsed=57s
+[2026-06-23T19:26:07Z] === FAN CONFIG all_30  pwm=[30, 30, 30] ===
+[2026-06-23T19:26:07Z]   [all_30] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:27:06Z]   [all_30] Baseline reached: CPU1=49°C  CPU2=49°C  (after 58s)
+[2026-06-23T19:27:06Z]   START all_30/idle  [67/75]  workers=0  planned=120s
+[2026-06-23T19:27:26Z]   all_30/idle  [67/75]  steady at t=18s
+[2026-06-23T19:27:26Z]   END all_30/idle  [67/75]  result=ok  elapsed=19s
+[2026-06-23T19:27:26Z]   START all_30/cpu_50  [68/75]  workers=32  planned=180s
+[2026-06-23T19:28:15Z]   all_30/cpu_50  [68/75]  steady at t=48s
+[2026-06-23T19:28:15Z]   END all_30/cpu_50  [68/75]  result=ok  elapsed=49s
+[2026-06-23T19:28:16Z]   START all_30/cpu_100  [69/75]  workers=32  planned=180s
+[2026-06-23T19:29:16Z]   all_30/cpu_100  [69/75]  steady at t=59s
+[2026-06-23T19:29:16Z]   END all_30/cpu_100  [69/75]  result=ok  elapsed=60s
+[2026-06-23T19:29:16Z] === FAN CONFIG all_60  pwm=[60, 60, 60] ===
+[2026-06-23T19:29:16Z]   [all_60] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:30:15Z]   [all_60] Baseline reached: CPU1=49°C  CPU2=49°C  (after 56s)
+[2026-06-23T19:30:15Z]   START all_60/idle  [70/75]  workers=0  planned=120s
+[2026-06-23T19:30:35Z]   all_60/idle  [70/75]  steady at t=20s
+[2026-06-23T19:30:35Z]   END all_60/idle  [70/75]  result=ok  elapsed=21s
+[2026-06-23T19:30:36Z]   START all_60/cpu_50  [71/75]  workers=32  planned=180s
+[2026-06-23T19:31:26Z]   all_60/cpu_50  [71/75]  steady at t=49s
+[2026-06-23T19:31:26Z]   END all_60/cpu_50  [71/75]  result=ok  elapsed=51s
+[2026-06-23T19:31:26Z]   START all_60/cpu_100  [72/75]  workers=32  planned=180s
+[2026-06-23T19:32:24Z]   all_60/cpu_100  [72/75]  steady at t=56s
+[2026-06-23T19:32:24Z]   END all_60/cpu_100  [72/75]  result=ok  elapsed=58s
+[2026-06-23T19:32:24Z] === FAN CONFIG all_100  pwm=[100, 100, 100] ===
+[2026-06-23T19:32:24Z]   [all_100] Waiting for cool steady-state baseline (CPU < 50.0°C, EMA drift < 0.8°C over 15 ticks)...
+[2026-06-23T19:33:30Z]   [all_100] Baseline reached: CPU1=49°C  CPU2=49°C  (after 64s)
+[2026-06-23T19:33:30Z]   START all_100/idle  [73/75]  workers=0  planned=120s
+[2026-06-23T19:33:47Z]   all_100/idle  [73/75]  steady at t=16s
+[2026-06-23T19:33:47Z]   END all_100/idle  [73/75]  result=ok  elapsed=17s
+[2026-06-23T19:33:47Z]   START all_100/cpu_50  [74/75]  workers=32  planned=180s
+[2026-06-23T19:34:36Z]   all_100/cpu_50  [74/75]  steady at t=48s
+[2026-06-23T19:34:36Z]   END all_100/cpu_50  [74/75]  result=ok  elapsed=49s
+[2026-06-23T19:34:37Z]   START all_100/cpu_100  [75/75]  workers=32  planned=180s
+[2026-06-23T19:35:35Z]   all_100/cpu_100  [75/75]  steady at t=57s
+[2026-06-23T19:35:35Z]   END all_100/cpu_100  [75/75]  result=ok  elapsed=59s
+[2026-06-23T19:35:35Z] === All steps complete ===
+[2026-06-23T19:35:35Z] Fans restored to BMC Optimal mode.
